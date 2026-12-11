@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace MxUnikit.I18n
@@ -9,11 +10,11 @@ namespace MxUnikit.I18n
     /// Static class for handling internationalization (I18n) in Unity projects.
     /// Manages loading language files and translating text keys.
     /// </summary>
-    public static class MxI18n
+    public static partial class MxI18n
     {
         // ----------------------------------------------------------------------------------------
-        private static Dictionary<string, string> currentLanguageI18n = new Dictionary<string, string>();
-        private static List<SystemLanguage> supportedLanguages;
+        [AutoStaticsCleanup] private static Dictionary<string, string> currentLanguageI18n = new Dictionary<string, string>();
+        [AutoStaticsCleanup] private static List<SystemLanguage> supportedLanguages;
 
         private const string I18nResourcesPath = "I18n/";
 
@@ -21,7 +22,7 @@ namespace MxUnikit.I18n
         /// <summary>
         /// Gets the current language being used.
         /// </summary>
-        public static SystemLanguage CurrentLanguage { get; private set; } = SystemLanguage.English;
+        [AutoStaticsCleanup] public static SystemLanguage CurrentLanguage { get; private set; } = SystemLanguage.English;
 
         /// <summary>
         /// Gets the list of supported languages based on available resources.
