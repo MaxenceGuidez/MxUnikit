@@ -3,7 +3,7 @@
 Monorepo of reusable Unity packages ("MxUnikit") extracted from real games to avoid
 duplicating battle-tested code (logging, tests, service wiring, game lifecycle) across projects.
 
-The repository root is itself a **Unity project** (Unity `6000.5.0f1`) that **embeds** every
+The repository root is itself a **Unity project** (Unity `6000.7.0f1`, URP) that **embeds** every
 package under `Packages/` so they can be developed and tested in place. `Assets/` only holds
 scratch/test content and imported samples (mostly git-ignored).
 
@@ -16,13 +16,13 @@ Seven packages are **PROD** (maintained). The rest are **WIP** — do not touch 
 
 | Package (`com.maxenceguidez.mxunikit.*`) | Version | Deps          | Key types                                                               | Editor             | Sample                                                |
 |------------------------------------------|---------|---------------|-------------------------------------------------------------------------|--------------------|--------------------------------------------------------|
-| `core`                                   | 0.2.0   | log, provider | `MxCoreManager`, `MxBootstrapper`                                       | —                  | Sample - Core Bootstrap                                |
-| `debug`                                  | 0.1.0   | —             | `MxDebug`                                                               | —                  | —                                                      |
-| `extensions`                             | 0.1.0   | —             | `MxExtensions`                                                          | —                  | —                                                      |
-| `log`                                    | 0.4.0   | —             | `MxLog`, `MxLogConfig`, `MxLogCategory`                                 | ✅ config editor    | Sample - MxLog                                         |
-| `provider`                               | 0.3.0   | log           | `MxProvider`                                                            | ✅ inspector window | Sample - MxProvider, Sample - Multi Key Registration   |
-| `tests`                                  | 0.2.0   | —             | `RequiredFieldAttribute`, validators, `ProjectReferenceValidationTests` | ✅ validation       | Sample - Basic Validation                              |
-| `ui`                                     | 0.2.0   | log           | `MxUiManager`, `MxView`                                                 | —                  | Sample - Menu And Dialog                               |
+| `core`                                   | 0.3.0   | log, provider | `MxCoreManager`, `MxBootstrapper`                                       | —                  | Sample - Core Bootstrap                                |
+| `debug`                                  | 0.2.0   | —             | `MxDebug`                                                               | —                  | —                                                      |
+| `extensions`                             | 0.2.0   | —             | `MxExtensions`                                                          | —                  | —                                                      |
+| `log`                                    | 0.5.0   | —             | `MxLog`, `MxLogConfig`, `MxLogCategory`                                 | ✅ config editor    | Sample - MxLog                                         |
+| `provider`                               | 0.4.0   | log           | `MxProvider`                                                            | ✅ inspector window | Sample - MxProvider, Sample - Multi Key Registration   |
+| `tests`                                  | 0.3.0   | —             | `RequiredFieldAttribute`, validators, `ProjectReferenceValidationTests` | ✅ validation       | Sample - Basic Validation                              |
+| `ui`                                     | 0.3.0   | log           | `MxUiManager`, `MxView`                                                 | —                  | Sample - Menu And Dialog, Sample - UI Readiness       |
 
 WIP (ignore): `i18n`, `singleton`, `timer`. Their samples (where present) already follow the
 nomenclature below since it was applied repo-wide, but the packages themselves are still off-limits
@@ -104,8 +104,8 @@ Deliberate design: **no singletons**. Managers/services are wired through a serv
   No marker interface (`where T : class`). Resolution is strict: one key = `typeof(T)` at the
   registration call site; an instance needed under several types (e.g. base + concrete manager)
   is registered under each key explicitly. `Get<T>` logs an error when missing, but stays silent
-  during shutdown (`_isQuitting`, hooked to `Application.quitting`). State resets on
-  `SubsystemRegistration`. Logs via `MxLog`.
+  during shutdown (`_isQuitting`, hooked to `Application.quitting` on `SubsystemRegistration`).
+  State resets through `[AutoStaticsCleanup]`. Logs via `MxLog`.
 - **`MxBootstrapper`** (core) — abstract `MonoBehaviour`, sits in the bootstrap scene alongside
   `MxCoreManager`. Registers itself into `MxProvider` in `Awake` (`Awake`/`OnDestroy` are
   `protected virtual`). In `Start` runs the abstract
@@ -123,6 +123,27 @@ Deliberate design: **no singletons**. Managers/services are wired through a serv
 A strongly-typed facade over `MxProvider` (e.g. `ServiceProvider.MusicManager`) belongs in the
 **consumer project**, not in these packages (it references game-specific types).
 
+## Static state (Fast Enter Play Mode)
+
+The project enters Play Mode with **Reload Scene Only**: the domain is not reloaded, so a static
+field keeps its value from the previous session. Every mutable static member must carry one of these
+two attributes (`Unity.Scripting.LifecycleManagement`):
+
+| Attribute                | Use for                                                                        |
+|--------------------------|--------------------------------------------------------------------------------|
+| `[AutoStaticsCleanup]`   | The default: anything that changes during play. The class must be `partial`.   |
+| `[NoAutoStaticsCleanup]` | Immutable `readonly` objects and buffers always rewritten before being read.   |
+
+- **`CS8785` trap**: `[AutoStaticsCleanup]` on a `readonly` field with a non-trivial initializer
+  (anything but a plain `new X()`) crashes the generator for the **whole assembly**. It still
+  compiles, but nothing gets cleaned up anymore. It is only a warning in `Logs/Editor.log`: search
+  for it after touching these attributes. Drop the `readonly`, or use `[NoAutoStaticsCleanup]`.
+- On a `readonly` array, `[AutoStaticsCleanup]` silently does nothing.
+- Static constructors are not replayed, only field initializers.
+- Generic classes are supported: each closed type resets its own fields.
+- Put the attribute on each member, not on the class, so a new field still triggers `UAL0013`.
+- `HideFlags.DontSave` objects survive leaving Play Mode: never use it for runtime GameObjects.
+
 ## Commit conventions
 
 `[SCOPE] Imperative capitalized message` — scope is the package name in UPPERCASE (with a space,
@@ -136,11 +157,11 @@ e.g. `[SERVICE LOCATOR]`), or `[GLOBAL]` for cross-cutting changes. New packages
 [LOG] Upgrade category detection
 ```
 
-End commit messages with the required `Co-Authored-By` trailer. Branch before committing on `main`.
+Never add a `Co-Authored-By` trailer or any AI attribution. Branch before committing on `main`.
 
 ## Working in the project
 
-- Open in Unity `6000.5.0f1`; packages are embedded, so they compile with the project.
+- Open in Unity `6000.7.0f1`; packages are embedded, so they compile with the project.
 - Tests: Unity Test Framework (the `tests` package ships Editor test assemblies). No CLI build.
 - Samples are imported via the Package Manager (copied into `Assets/Samples/…`, git-ignored).
 
@@ -150,4 +171,4 @@ End commit messages with the required `Co-Authored-By` trailer. Branch before co
 - When bumping a package version, realign dependents' dependency constraints
   (e.g. `core` → `log`/`provider`, `provider` → `log`).
 - After editing package files, re-focus Unity to recompile; re-import a sample to test its copy.
-- `CLAUDE.md` is currently git-ignored (personal, not shared).
+- `CLAUDE.md` is tracked by Git: changes to it are shared.
