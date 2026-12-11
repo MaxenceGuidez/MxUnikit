@@ -1,26 +1,27 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace MxUnikit.Timer
 {
-    public static class MxTimer
+    public static partial class MxTimer
     {
-        private static int _nextId = 1;
-        private static float _globalTimeScale = 1f;
-        private static bool _globalPaused;
+        [AutoStaticsCleanup] private static int _nextId = 1;
+        [AutoStaticsCleanup] private static float _globalTimeScale = 1f;
+        [AutoStaticsCleanup] private static bool _globalPaused;
 
-        private static readonly List<MxTimerItem> _scheduledTimers = new List<MxTimerItem>();
-        private static readonly List<MxTimerItem> _conditionalTimers = new List<MxTimerItem>();
-        private static readonly List<MxTimerItem> _progressTimers = new List<MxTimerItem>();
-        private static readonly Dictionary<int, MxTimerItem> _timerLookup = new Dictionary<int, MxTimerItem>();
-        private static readonly Dictionary<object, HashSet<int>> _ownerToTimerIds = new Dictionary<object, HashSet<int>>(); // O(1) owner lookup
-        private static readonly Stack<MxTimerItem> _pool = new Stack<MxTimerItem>();
-        private static readonly List<int> _toRemoveIndices = new List<int>(); // swap-and-pop removal
-        private static readonly List<MxTimerItem> _toAdd = new List<MxTimerItem>();
-        private static bool _isUpdating;
+        [AutoStaticsCleanup] private static readonly List<MxTimerItem> _scheduledTimers = new List<MxTimerItem>();
+        [AutoStaticsCleanup] private static readonly List<MxTimerItem> _conditionalTimers = new List<MxTimerItem>();
+        [AutoStaticsCleanup] private static readonly List<MxTimerItem> _progressTimers = new List<MxTimerItem>();
+        [AutoStaticsCleanup] private static readonly Dictionary<int, MxTimerItem> _timerLookup = new Dictionary<int, MxTimerItem>();
+        [AutoStaticsCleanup] private static readonly Dictionary<object, HashSet<int>> _ownerToTimerIds = new Dictionary<object, HashSet<int>>(); // O(1) owner lookup
+        [AutoStaticsCleanup] private static readonly Stack<MxTimerItem> _pool = new Stack<MxTimerItem>();
+        [AutoStaticsCleanup] private static readonly List<int> _toRemoveIndices = new List<int>(); // swap-and-pop removal
+        [AutoStaticsCleanup] private static readonly List<MxTimerItem> _toAdd = new List<MxTimerItem>();
+        [AutoStaticsCleanup] private static bool _isUpdating;
 
         private const int InitialPoolSize = 32;
 
@@ -47,25 +48,12 @@ namespace MxUnikit.Timer
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Initialize()
         {
-            _nextId = 1;
-            _globalTimeScale = 1f;
-            _globalPaused = false;
-            _scheduledTimers.Clear();
-            _conditionalTimers.Clear();
-            _progressTimers.Clear();
-            _timerLookup.Clear();
-            _ownerToTimerIds.Clear();
-            _pool.Clear();
-            _toRemoveIndices.Clear();
-            _toAdd.Clear();
-            _isUpdating = false;
-
             for (int i = 0; i < InitialPoolSize; i++)
             {
                 _pool.Push(new MxTimerItem());
             }
 
-            GameObject go = new GameObject("[MxTimer]") { hideFlags = HideFlags.HideAndDontSave };
+            GameObject go = new GameObject("[MxTimer]") { hideFlags = HideFlags.HideInHierarchy };
             go.AddComponent<MxTimerRunner>();
 
             Object.DontDestroyOnLoad(go);
