@@ -1,12 +1,13 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace MxUnikit.Singleton
 {
-	public abstract class MxMonoSingleton<T> : MonoBehaviour where T : MxMonoSingleton<T>
+	public abstract partial class MxMonoSingleton<T> : MonoBehaviour where T : MxMonoSingleton<T>
 	{
-		private static T _instance;
-		private static bool _isQuitting;
-		private static readonly object _lock = new object();
+		[AutoStaticsCleanup] private static T _instance;
+		[AutoStaticsCleanup] private static bool _isQuitting;
+		[NoAutoStaticsCleanup] private static readonly object _lock = new object();
 
 		protected virtual MxSingletonMode Mode => MxSingletonMode.Persistent;
 
