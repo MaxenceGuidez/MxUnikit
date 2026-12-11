@@ -1,4 +1,5 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace MxUnikit.Log
 {
@@ -11,18 +12,18 @@ namespace MxUnikit.Log
             Id = id;
         }
 
-        public static readonly MxLogCategory API = new MxLogCategory("API");
-        public static readonly MxLogCategory Audio = new MxLogCategory("Audio");
-        public static readonly MxLogCategory Debug = new MxLogCategory("Debug");
-        public static readonly MxLogCategory Event = new MxLogCategory("Event");
-        public static readonly MxLogCategory Firebase = new MxLogCategory("Firebase");
-        public static readonly MxLogCategory Game = new MxLogCategory("Game");
-        public static readonly MxLogCategory Inputs = new MxLogCategory("Inputs");
-        public static readonly MxLogCategory Inventory = new MxLogCategory("Inventory");
-        public static readonly MxLogCategory Network = new MxLogCategory("Network");
-        public static readonly MxLogCategory Player = new MxLogCategory("Player");
-        public static readonly MxLogCategory Session = new MxLogCategory("Session");
-        public static readonly MxLogCategory UI = new MxLogCategory("UI");
+        [NoAutoStaticsCleanup] public static readonly MxLogCategory API = new MxLogCategory("API");
+        [NoAutoStaticsCleanup] public static readonly MxLogCategory Audio = new MxLogCategory("Audio");
+        [NoAutoStaticsCleanup] public static readonly MxLogCategory Debug = new MxLogCategory("Debug");
+        [NoAutoStaticsCleanup] public static readonly MxLogCategory Event = new MxLogCategory("Event");
+        [NoAutoStaticsCleanup] public static readonly MxLogCategory Firebase = new MxLogCategory("Firebase");
+        [NoAutoStaticsCleanup] public static readonly MxLogCategory Game = new MxLogCategory("Game");
+        [NoAutoStaticsCleanup] public static readonly MxLogCategory Inputs = new MxLogCategory("Inputs");
+        [NoAutoStaticsCleanup] public static readonly MxLogCategory Inventory = new MxLogCategory("Inventory");
+        [NoAutoStaticsCleanup] public static readonly MxLogCategory Network = new MxLogCategory("Network");
+        [NoAutoStaticsCleanup] public static readonly MxLogCategory Player = new MxLogCategory("Player");
+        [NoAutoStaticsCleanup] public static readonly MxLogCategory Session = new MxLogCategory("Session");
+        [NoAutoStaticsCleanup] public static readonly MxLogCategory UI = new MxLogCategory("UI");
 
         public static MxLogCategory Create(string id)
         {
