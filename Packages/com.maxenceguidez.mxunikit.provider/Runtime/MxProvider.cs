@@ -1,20 +1,19 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using MxUnikit.Log;
 
 namespace MxUnikit.Provider
 {
-    public static class MxProvider
+    public static partial class MxProvider
     {
-        private static readonly Dictionary<Type, object> _instances = new Dictionary<Type, object>();
-        private static bool _isQuitting;
+        [AutoStaticsCleanup] private static readonly Dictionary<Type, object> _instances = new Dictionary<Type, object>();
+        [AutoStaticsCleanup] private static bool _isQuitting;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Initialize()
         {
-            _instances.Clear();
-            _isQuitting = false;
             Application.quitting -= OnQuitting;
             Application.quitting += OnQuitting;
         }
