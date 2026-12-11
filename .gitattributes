@@ -1,0 +1,17 @@
+# Auto-detect text files and always use LF: Unity and UPM write LF, even on Windows.
+* text=auto eol=lf
+
+# Show the enclosing method or class in diffs.
+*.cs diff=csharp
+
+# Never normalize binary assets, whatever their content looks like.
+*.png  binary
+*.jpg  binary
+*.psd  binary
+*.fbx  binary
+*.wav  binary
+*.mp3  binary
+*.ogg  binary
+*.ttf  binary
+*.otf  binary
+*.dll  binary
