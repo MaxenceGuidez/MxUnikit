@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "displayName": "MxUnikit - Singleton",
   "description": "Provides a set of singleton implementations for a project. It covers plain C# class singletons, persistent MonoBehaviour singletons, and scene-scoped singletons, all with explicit lifecycle hooks. This avoids re-implementing the same singleton boilerplate in every project.",
-  "unity": "6000.3",
-  "unityRelease": "7f1",
+  "unity": "6000.7",
+  "unityRelease": "0f1",
   "author": {
     "name": "Maxence Guidez",
     "email": "contact@maxenceguidez.com"
