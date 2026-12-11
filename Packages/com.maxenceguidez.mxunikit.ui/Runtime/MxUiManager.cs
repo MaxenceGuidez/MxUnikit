@@ -38,9 +38,9 @@ namespace MxUnikit.UI
             _uiReadyTcs.TrySetCanceled();
         }
 
-        private void OnUiReload(PanelRenderer renderer, VisualElement root)
+        private void OnUiReload(PanelRenderer panelRenderer, VisualElement rootElement, int version)
         {
-            _root = root;
+            _root = rootElement;
             OnUiReady();
 
             _uiReadyTcs.TrySetResult(true);
