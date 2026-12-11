@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace MxUnikit.Log
 {
     [CreateAssetMenu(fileName = "MxLogConfig", menuName = "MxUnikit/Log/Log Config")]
-    public class MxLogConfig : ScriptableObject
+    public partial class MxLogConfig : ScriptableObject
     {
         [Serializable]
         public struct CategoryData
@@ -19,7 +20,7 @@ namespace MxUnikit.Log
 
         private const string ResourcePath = "MxLogConfig";
 
-        private static MxLogConfig _instance;
+        [AutoStaticsCleanup] private static MxLogConfig _instance;
 
         public static MxLogConfig Instance
         {

@@ -1,10 +1,11 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace MxUnikit.Singleton
 {
-	public abstract class MxSingleton<T> where T : MxSingleton<T>, new()
+	public abstract partial class MxSingleton<T> where T : MxSingleton<T>, new()
 	{
-		private static readonly Lazy<T> _lazyInstance = new Lazy<T>(() =>
+		[AutoStaticsCleanup] private static Lazy<T> _lazyInstance = new Lazy<T>(() =>
 		{
 			T instance = new T();
 			instance.OnInit();

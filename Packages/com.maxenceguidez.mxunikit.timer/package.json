@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "displayName": "MxUnikit - Timer",
   "description": "Provides a timer system for a project as a replacement for coroutine-based delays. Timers are scheduled explicitly and can be paused, cancelled, or queried for their remaining time, which makes them easier to control and debug than coroutines. It also supports repeating, conditional, and sequenced timers.",
-  "unity": "6000.3",
-  "unityRelease": "7f1",
+  "unity": "6000.7",
+  "unityRelease": "0f1",
   "author": {
     "name": "Maxence Guidez",
     "email": "contact@maxenceguidez.com"

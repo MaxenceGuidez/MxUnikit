@@ -1,12 +1,13 @@
 ﻿using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace MxUnikit.Debug
 {
-    public static class MxDebug
+    public static partial class MxDebug
     {
-        public static event Action<bool> OnDebugModeChanged;
+        [AutoStaticsCleanup] public static event Action<bool> OnDebugModeChanged;
 
-        public static bool IsDebugMode { get; private set; }
+        [AutoStaticsCleanup] public static bool IsDebugMode { get; private set; }
 
         public static void SetDebugMode(bool isActive)
         {

@@ -1,9 +1,7 @@
 {
     "name": "MaxenceGuidez.MxUnikit.I18n",
     "rootNamespace": "",
-    "references": [
-        "GUID:f1af17eb8b8bbc54cb0d6486694c52bf"
-    ],
+    "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

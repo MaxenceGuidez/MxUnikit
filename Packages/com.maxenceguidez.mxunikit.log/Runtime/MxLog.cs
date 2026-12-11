@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
@@ -14,7 +15,7 @@ namespace MxUnikit.Log
         private static bool IsEnabled => Config == null || Config.IsEnabled;
         private static bool LogStackTraceForExceptions => Config == null || Config.LogStackTraceForExceptions;
 
-        [ThreadStatic] private static StringBuilder _stringBuilder;
+        [ThreadStatic, NoAutoStaticsCleanup] private static StringBuilder _stringBuilder;
 
         #region Public API
 
