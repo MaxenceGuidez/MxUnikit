@@ -19,7 +19,7 @@ namespace MxUnikit.Tests.Samples.SampleBasicValidation
 
         private void Start()
         {
-            Debug.Log($"Component initialized with target: {_targetTransform.name}");
+            Debug.Log($"Component initialized with target: {_targetTransform.name}, optional value: {_optionalValue}");
         }
     }
 }
